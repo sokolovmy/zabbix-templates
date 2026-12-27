@@ -1,0 +1,343 @@
+PUT _index_template/zabbix_dbl
+{
+	"index_patterns": ["zabbix_dbl", "zabbix_dbl-*"],
+	"template": {
+		"settings": {
+			"index": {
+				"number_of_replicas": 1,
+				"number_of_shards": 1
+			}
+		},
+		"mappings": {
+			"properties": {
+				"itemid": {
+					"type": "long"
+				},
+				"clock": {
+					"format": "epoch_second",
+					"type": "date"
+				},
+				"value": {
+					"type": "double"
+				}
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_dbl-pipeline
+{
+	"processors": [
+		{
+			"date_index_name": {
+				"field": "clock",
+				"date_formats": ["UNIX"],
+				"index_name_prefix": "zabbix_dbl-",
+				"date_rounding": "d"
+			}
+		}
+	]
+}
+
+PUT _index_template/zabbix_str
+{
+	"index_patterns": ["zabbix_str", "zabbix_str-*"],
+	"template": {
+		"settings": {
+			"index": {
+				"number_of_replicas": 1,
+				"number_of_shards": 1
+			}
+		},
+		"mappings": {
+			"properties": {
+				"itemid": {
+					"type": "long"
+				},
+				"clock": {
+					"format": "epoch_second",
+					"type": "date"
+				},
+				"value": {
+					"fields": {
+						"analyzed": {
+							"index": true,
+							"type": "text",
+							"analyzer": "standard"
+						}
+					},
+					"index": false,
+					"type": "text"
+				}
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_str-pipeline
+{
+	"processors": [
+		{
+			"date_index_name": {
+				"field": "clock",
+				"date_formats": ["UNIX"],
+				"index_name_prefix": "zabbix_str-",
+				"date_rounding": "d"
+			}
+		}
+	]
+}
+
+PUT _index_template/zabbix_log
+{
+	"index_patterns": ["zabbix_log", "zabbix_log-*"],
+	"template": {
+		"settings": {
+			"index": {
+				"number_of_replicas": 1,
+				"number_of_shards": 1
+			}
+		},
+		"mappings": {
+			"properties": {
+				"itemid": {
+					"type": "long"
+				},
+				"clock": {
+					"format": "epoch_second",
+					"type": "date"
+				},
+				"value": {
+					"fields": {
+						"analyzed": {
+							"index": true,
+							"type": "text",
+							"analyzer": "standard"
+						}
+					},
+					"index": false,
+					"type": "text"
+				}
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_log-pipeline
+{
+	"processors": [
+		{
+			"date_index_name": {
+				"field": "clock",
+				"date_formats": ["UNIX"],
+				"index_name_prefix": "zabbix_log-",
+				"date_rounding": "d"
+			}
+		}
+	]
+}
+
+PUT _index_template/zabbix_uint
+{
+	"index_patterns": ["zabbix_uint", "zabbix_uint-*"],
+	"template": {
+		"settings": {
+			"index": {
+				"number_of_replicas": 1,
+				"number_of_shards": 1
+			}
+		},
+		"mappings": {
+			"properties": {
+				"itemid": {
+					"type": "long"
+				},
+				"clock": {
+					"format": "epoch_second",
+					"type": "date"
+				},
+				"value": {
+					"type": "long"
+				}
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_uint-pipeline
+{
+	"processors": [
+		{
+			"date_index_name": {
+				"field": "clock",
+				"date_formats": ["UNIX"],
+				"index_name_prefix": "zabbix_uint-",
+				"date_rounding": "d"
+			}
+		}
+	]
+}
+
+PUT _index_template/zabbix_text
+{
+	"index_patterns": ["zabbix_text", "zabbix_text-*"],
+	"template": {
+		"settings": {
+			"index": {
+				"number_of_replicas": 1,
+				"number_of_shards": 1
+			}
+		},
+		"mappings": {
+			"properties": {
+				"itemid": {
+					"type": "long"
+				},
+				"clock": {
+					"format": "epoch_second",
+					"type": "date"
+				},
+				"value": {
+					"fields": {
+						"analyzed": {
+							"index": true,
+							"type": "text",
+							"analyzer": "standard"
+						}
+					},
+					"index": false,
+					"type": "text"
+				}
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_text-pipeline
+{
+	"processors": [
+		{
+			"date_index_name": {
+				"field": "clock",
+				"date_formats": ["UNIX"],
+				"index_name_prefix": "zabbix_text-",
+				"date_rounding": "d"
+			}
+		}
+	]
+}
+
+PUT _component_template/zabbix_json
+{
+	"template": {
+		"settings": {
+			"index": {
+				"number_of_replicas": 1,
+				"number_of_shards": 1
+			}
+		},
+		"mappings": {
+			"dynamic": false,
+			"properties": {
+				"itemid": {
+					"type": "long"
+				},
+				"clock": {
+					"type": "date",
+					"format": "epoch_second"
+				},
+				"ns": {
+					"type": "long"
+				},
+				"value_parsed": {
+					"type": "flattened",
+					"ignore_above": 8191
+				},
+				"value_raw": {
+					"type": "keyword",
+					"ignore_above": 8191
+				}
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_json-parse
+{
+	"processors": [
+		{
+			"json": {
+				"field": "value",
+				"target_field": "value_parsed",
+				"ignore_failure": true
+			}
+		},
+		{
+			"remove": {
+				"if": "ctx.value_parsed != null && !(ctx.value_parsed instanceof Map)",
+				"field": "value_parsed"
+			}
+		},
+		{
+			"set": {
+				"if": "ctx.value_parsed == null",
+				"field": "value_raw",
+				"value": "{{{ value }}}"
+			}
+		}
+	],
+	"on_failure": [
+		{
+			"set": {
+				"field": "value_raw",
+				"value": "{{{ value }}}"
+			}
+		}
+	]
+}
+
+PUT _index_template/zabbix_json
+{
+	"index_patterns": ["zabbix_json"],
+	"composed_of": ["zabbix_json"],
+	"template": {
+		"settings": {
+			"index": {
+				"default_pipeline": "zabbix_json-parse"
+			}
+		}
+	}
+}
+
+PUT _index_template/zabbix_json-daily
+{
+	"index_patterns": ["zabbix_json-*"],
+	"composed_of": ["zabbix_json"],
+	"template": {
+		"settings": {
+			"index": {
+				"default_pipeline": "_none"
+			}
+		}
+	}
+}
+
+PUT _ingest/pipeline/zabbix_json-pipeline
+{
+	"processors": [
+		{
+			"pipeline": {
+				"name": "zabbix_json-parse"
+			}
+		},
+		{
+			"date_index_name": {
+				"field": "clock",
+				"date_formats": ["UNIX"],
+				"index_name_prefix": "zabbix_json-",
+				"date_rounding": "d"
+			}
+		}
+	]
+}
+
